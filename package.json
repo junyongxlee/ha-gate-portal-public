@@ -1,0 +1,12 @@
+{
+  "name": "ha-gate-portal-public",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

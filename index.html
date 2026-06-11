@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guest Gate Access</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <main class="portal">
+      <header class="portal-header">
+        <h1 id="portal-title">Guest Gate Access</h1>
+        <p id="portal-subtitle" class="portal-subtitle">Enter your access code</p>
+      </header>
+
+      <div id="status-banner" class="status-banner hidden" role="alert"></div>
+
+      <section id="pin-view" class="view">
+        <form id="pin-form" class="pin-form">
+          <label for="pin-input" class="sr-only">Access code</label>
+          <input
+            id="pin-input"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="Access code"
+            minlength="4"
+            required
+          />
+          <button type="submit" id="pin-submit" class="btn btn-primary">Continue</button>
+        </form>
+        <p id="pin-error" class="form-error hidden"></p>
+      </section>
+
+      <section id="control-view" class="view hidden">
+        <div class="control-header">
+          <h2>Controls</h2>
+          <button type="button" id="logout-btn" class="btn btn-ghost">Log out</button>
+        </div>
+        <div id="entity-list" class="entity-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
