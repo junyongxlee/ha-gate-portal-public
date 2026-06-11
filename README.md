@@ -59,11 +59,55 @@ Open `http://localhost:8080` (or the `PORT` from `.env`).
 
 | Variable | Description |
 |----------|-------------|
-| `HA_HOST` | Home Assistant hostname or IP (from inside the container) |
-| `HA_PORT` | Home Assistant HTTP port (default `8123`) |
+| `HA_HOST` | Home Assistant hostname or IP **as seen from inside the container** |
+| `HA_PORT` | Home Assistant port (default `8123`) |
+| `HA_SCHEME` | `http` or `https` — match how HA listens on that port |
+| `HA_HOST_HEADER` | Hostname sent to HA (must match internal URL — see below) |
 | `PORT` | Host port mapped to the portal (default `8080`) |
 
-On Linux, `host.docker.internal` is available via `extra_hosts` in `docker-compose.yml`. For HA on another machine, set `HA_HOST` to its LAN IP (e.g. `192.168.1.100`).
+On Linux, `host.docker.internal` is available via `extra_hosts` in `docker-compose.yml`. For HA on another machine, set `HA_HOST` to its LAN IP.
+
+### Troubleshooting 400 Bad Request
+
+Home Assistant rejects proxied requests when the **Host header** does not match its configured internal URL.
+
+1. In Home Assistant go to **Settings → System → Network** and note the **Internal URL** hostname (e.g. `homeassistant.local:8123`).
+2. Set `HA_HOST_HEADER` in `.env` to that hostname (with or without port, matching what HA expects):
+   ```env
+   HA_HOST=192.168.1.50
+   HA_HOST_HEADER=homeassistant.local
+   ```
+3. Rebuild: `docker compose up -d --build`
+4. Check logs: `docker compose logs gate-portal` should show `Host header sent to HA -> ...`
+
+Common values: `homeassistant.local`, `homeassistant`, or your HA IP if configured that way in HA.
+
+### Troubleshooting 502 Bad Gateway
+
+A **502** means nginx in the portal container cannot reach Home Assistant. The PIN screen will show a friendly error instead of raw HTML after rebuilding.
+
+1. **Verify HA is reachable from the container:**
+   ```bash
+   docker compose exec gate-portal wget -qO- "http://YOUR_HA_HOST:8123/api/" || true
+   ```
+   If this fails, fix `HA_HOST` in `.env` — do not use `localhost`.
+
+2. **Use the correct scheme:** If HA uses HTTPS on port 8123, set `HA_SCHEME=https`.
+
+3. **Find the right IP:**
+   - HA on another machine → that machine's LAN IP (e.g. `192.168.1.50`)
+   - HA on the same Docker host → `host.docker.internal` (or the host's LAN IP)
+
+4. **Rebuild after changing `.env`:**
+   ```bash
+   docker compose up -d --build
+   ```
+
+5. **Check container logs** for the resolved upstream:
+   ```bash
+   docker compose logs gate-portal
+   ```
+   Look for: `proxying /api/gate_portal/ -> http://...`
 
 ## User flow
 

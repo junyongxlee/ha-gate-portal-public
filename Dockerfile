@@ -13,6 +13,7 @@ RUN chmod +x /docker-entrypoint.sh \
 
 ENV HA_HOST=host.docker.internal
 ENV HA_PORT=8123
+ENV HA_SCHEME=http
 
 EXPOSE 80
 

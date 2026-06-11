@@ -130,6 +130,9 @@ export function pinErrorMessage(error) {
   if (error.status === 503) {
     return "Portal is currently unavailable.";
   }
+  if (error.status === 400 || error.status === 502 || error.status === 504) {
+    return error.message;
+  }
   if (error.status === 0) {
     return error.message;
   }

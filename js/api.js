@@ -10,7 +10,32 @@ export class GatePortalError extends Error {
   }
 }
 
+function friendlyHttpError(status) {
+  if (status === 400) {
+    return (
+      "Home Assistant rejected the request (400). " +
+      "Set HA_HOST_HEADER in the server .env to match HA's internal URL hostname " +
+      "(Settings → System → Network)."
+    );
+  }
+  if (status === 502) {
+    return (
+      "Cannot reach Home Assistant from the portal server. " +
+      "Check HA_HOST, HA_PORT, and HA_SCHEME in the server .env file."
+    );
+  }
+  if (status === 504) {
+    return "Home Assistant did not respond in time. Please try again.";
+  }
+  return null;
+}
+
 async function parseError(response) {
+  const friendly = friendlyHttpError(response.status);
+  if (friendly) {
+    return new GatePortalError(friendly, response.status);
+  }
+
   let message = response.statusText || "Request failed";
   try {
     const text = await response.text();
@@ -26,7 +51,11 @@ async function parseError(response) {
           message = json;
         }
       } catch {
-        message = text;
+        if (text.trim().startsWith("<")) {
+          message = `Server error (${response.status}). Please contact the administrator.`;
+        } else {
+          message = text;
+        }
       }
     }
   } catch {
@@ -38,7 +67,8 @@ async function parseError(response) {
 export async function fetchStatus(pin) {
   let response;
   try {
-    response = await fetch(STATUS_URL, {
+    const statusUrl = `${STATUS_URL}?pin=${encodeURIComponent(pin)}`;
+    response = await fetch(statusUrl, {
       method: "GET",
       headers: { [PIN_HEADER]: pin },
     });

@@ -8,6 +8,8 @@ services:
     environment:
       HA_HOST: ${HA_HOST}
       HA_PORT: ${HA_PORT:-8123}
+      HA_SCHEME: ${HA_SCHEME:-http}
+      HA_HOST_HEADER: ${HA_HOST_HEADER:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
