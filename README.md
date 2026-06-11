@@ -40,16 +40,30 @@ Use [`nginx.conf.example`](nginx.conf.example) as a template. Replace `HOMEASSIS
 
 The portal uses **relative API paths** (`/api/gate_portal/status`, `/api/gate_portal/action`). nginx proxies those requests to Home Assistant on the same origin — no CORS configuration needed in HA.
 
-### 3. Docker (optional)
+### 3. Docker
 
-Build and run:
+Copy and edit environment variables:
 
 ```bash
-docker build -t gate-portal .
-docker run -p 8080:80 gate-portal
+cp .env.example .env
+# Set HA_HOST to your Home Assistant IP (reachable from the container)
 ```
 
-Edit `nginx.conf` before building to set the correct Home Assistant proxy target. On Linux Docker, `host.docker.internal` may need extra host mapping; on Proxmox LXC, use the HA IP directly.
+Start with Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+Open `http://localhost:8080` (or the `PORT` from `.env`).
+
+| Variable | Description |
+|----------|-------------|
+| `HA_HOST` | Home Assistant hostname or IP (from inside the container) |
+| `HA_PORT` | Home Assistant HTTP port (default `8123`) |
+| `PORT` | Host port mapped to the portal (default `8080`) |
+
+On Linux, `host.docker.internal` is available via `extra_hosts` in `docker-compose.yml`. For HA on another machine, set `HA_HOST` to its LAN IP (e.g. `192.168.1.100`).
 
 ## User flow
 

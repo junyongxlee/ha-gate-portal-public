@@ -1,0 +1,13 @@
+services:
+  gate-portal:
+    build: .
+    ports:
+      - "${PORT:-8080}:80"
+    env_file:
+      - .env
+    environment:
+      HA_HOST: ${HA_HOST}
+      HA_PORT: ${HA_PORT:-8123}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
