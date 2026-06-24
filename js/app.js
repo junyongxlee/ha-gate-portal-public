@@ -7,6 +7,7 @@ import {
   showPinError,
   hidePinError,
   showStatusBanner,
+  hideStatusBanner,
   setPinLoading,
   renderEntities,
   setCardLoading,

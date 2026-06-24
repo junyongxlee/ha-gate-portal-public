@@ -69,7 +69,7 @@ On Linux, `host.docker.internal` is available via `extra_hosts` in `docker-compo
 
 ### Troubleshooting 400 Bad Request
 
-Home Assistant rejects proxied requests when the **Host header** does not match its configured internal URL.
+Home Assistant rejects proxied requests when the **Host header** does not match its configured internal URL, or when **X-Forwarded-Host** is set to the portal URL (e.g. `:8080`). The Docker nginx config avoids forwarded headers for this reason.
 
 1. In Home Assistant go to **Settings → System → Network** and note the **Internal URL** hostname (e.g. `homeassistant.local:8123`).
 2. Set `HA_HOST_HEADER` in `.env` to that hostname (with or without port, matching what HA expects):

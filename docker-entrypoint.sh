@@ -11,7 +11,6 @@ HA_HOST_HEADER="${HA_HOST_HEADER:-$HA_HOST}"
 
 export HA_PROXY_PASS="${HA_SCHEME}://${HA_HOST}:${HA_PORT}"
 export HA_HOST_HEADER
-export HA_FORWARDED_PROTO="${HA_SCHEME}"
 
 if [ "$HA_SCHEME" = "https" ]; then
   export HA_PROXY_SSL="proxy_ssl_verify off;
@@ -20,7 +19,7 @@ else
   export HA_PROXY_SSL="# http upstream"
 fi
 
-envsubst '${HA_PROXY_PASS} ${HA_HOST_HEADER} ${HA_FORWARDED_PROTO} ${HA_PROXY_SSL}' \
+envsubst '${HA_PROXY_PASS} ${HA_HOST_HEADER} ${HA_PROXY_SSL}' \
   < /etc/nginx/templates/default.conf.template \
   > /etc/nginx/conf.d/default.conf
 

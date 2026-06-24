@@ -13,11 +13,9 @@ server {
         proxy_pass ${HA_PROXY_PASS};
         proxy_http_version 1.1;
         proxy_set_header Host ${HA_HOST_HEADER};
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto ${HA_FORWARDED_PROTO};
-        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Gate-Portal-Pin $http_x_gate_portal_pin;
+        # Do not send X-Forwarded-* headers — HA returns 400 when they
+        # don't match its internal URL (e.g. portal host :8080).
         proxy_connect_timeout 10s;
         proxy_read_timeout 30s;
         proxy_send_timeout 30s;

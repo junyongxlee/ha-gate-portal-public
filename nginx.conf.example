@@ -12,8 +12,9 @@ server {
 
     location /api/gate_portal/ {
         proxy_pass http://HOMEASSISTANT_IP:8123;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        # Must match HA internal URL hostname (e.g. 192.168.0.68:8123)
+        proxy_set_header Host HOMEASSISTANT_HOST_HEADER;
+        proxy_set_header X-Gate-Portal-Pin $http_x_gate_portal_pin;
+        # Do not set X-Forwarded-Host to the portal URL — HA returns 400
     }
 }
